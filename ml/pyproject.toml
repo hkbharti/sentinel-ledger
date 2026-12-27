@@ -1,0 +1,9 @@
+[project]
+name = "sentinel-ledger-ml"
+version = "1.0.0"
+description = "Offline ML training, ONNX export, PSI drift baseline, and CI quality gates for SentinelLedger"
+requires-python = ">=3.10,<3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

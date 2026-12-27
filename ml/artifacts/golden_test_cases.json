@@ -1,0 +1,1082 @@
+[
+  {
+    "index": 116,
+    "is_fraud": 1,
+    "features": [
+      8.185525894165039,
+      8.36137866973877,
+      6.538082122802734,
+      10.383066177368164,
+      10.488367080688477,
+      0.8385075330734253,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      3.0,
+      8.688820838928223,
+      1.0,
+      0.0
+    ],
+    "expected_probability": 0.9987395699157052,
+    "expected_decision": "BLOCK",
+    "top_shap_drivers": [
+      {
+        "feature": "txn_velocity_1h",
+        "label": "1-hour account transaction velocity",
+        "value": 3.0,
+        "shap_impact": 8.26973
+      },
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.8385,
+        "shap_impact": 3.39776
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 1.84087
+      },
+      {
+        "feature": "device_mismatch",
+        "label": "Unrecognized device fingerprint",
+        "value": 1.0,
+        "shap_impact": 1.45025
+      },
+      {
+        "feature": "balance_error_orig",
+        "label": "Origin ledger balance discrepancy",
+        "value": 0.0,
+        "shap_impact": 0.98359
+      }
+    ]
+  },
+  {
+    "index": 256,
+    "is_fraud": 1,
+    "features": [
+      9.12718391418457,
+      9.703948974609375,
+      8.879209518432617,
+      9.131735801696777,
+      9.822555541992188,
+      0.5616511106491089,
+      9.094947017729282e-13,
+      0.0,
+      1.0,
+      1.0,
+      3.0,
+      9.155577659606934,
+      1.0,
+      1.0
+    ],
+    "expected_probability": 0.9995615404196481,
+    "expected_decision": "BLOCK",
+    "top_shap_drivers": [
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.5617,
+        "shap_impact": 4.87138
+      },
+      {
+        "feature": "txn_velocity_1h",
+        "label": "1-hour account transaction velocity",
+        "value": 3.0,
+        "shap_impact": 4.35309
+      },
+      {
+        "feature": "balance_error_orig",
+        "label": "Origin ledger balance discrepancy",
+        "value": 0.0,
+        "shap_impact": 3.04663
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 2.12361
+      },
+      {
+        "feature": "device_mismatch",
+        "label": "Unrecognized device fingerprint",
+        "value": 1.0,
+        "shap_impact": 1.52652
+      }
+    ]
+  },
+  {
+    "index": 590,
+    "is_fraud": 1,
+    "features": [
+      8.575786590576172,
+      8.587740898132324,
+      0.0,
+      7.735783100128174,
+      8.934523582458496,
+      0.9879302382469177,
+      63.7599983215332,
+      1.0,
+      2.0,
+      1.0,
+      1.0,
+      8.671187400817871,
+      1.0,
+      0.0
+    ],
+    "expected_probability": 0.9989086405701749,
+    "expected_decision": "BLOCK",
+    "top_shap_drivers": [
+      {
+        "feature": "balance_error_orig",
+        "label": "Origin ledger balance discrepancy",
+        "value": 63.76,
+        "shap_impact": 8.38294
+      },
+      {
+        "feature": "device_mismatch",
+        "label": "Unrecognized device fingerprint",
+        "value": 1.0,
+        "shap_impact": 2.616
+      },
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.9879,
+        "shap_impact": 2.20652
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 1.96673
+      },
+      {
+        "feature": "amount_log",
+        "label": "Transaction amount (log scale)",
+        "value": 8.5758,
+        "shap_impact": 1.16993
+      }
+    ]
+  },
+  {
+    "index": 608,
+    "is_fraud": 1,
+    "features": [
+      8.300116539001465,
+      8.960817337036133,
+      8.234400749206543,
+      6.191359996795654,
+      8.414462089538574,
+      0.5163609385490417,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      3.0,
+      8.509779930114746,
+      1.0,
+      1.0
+    ],
+    "expected_probability": 0.9994629598704154,
+    "expected_decision": "BLOCK",
+    "top_shap_drivers": [
+      {
+        "feature": "txn_velocity_1h",
+        "label": "1-hour account transaction velocity",
+        "value": 3.0,
+        "shap_impact": 5.78434
+      },
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.5164,
+        "shap_impact": 4.5372
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 2.03929
+      },
+      {
+        "feature": "device_mismatch",
+        "label": "Unrecognized device fingerprint",
+        "value": 1.0,
+        "shap_impact": 1.49693
+      },
+      {
+        "feature": "balance_error_orig",
+        "label": "Origin ledger balance discrepancy",
+        "value": 0.0,
+        "shap_impact": 1.09572
+      }
+    ]
+  },
+  {
+    "index": 694,
+    "is_fraud": 1,
+    "features": [
+      7.4561309814453125,
+      7.496230602264404,
+      0.0,
+      7.15205717086792,
+      7.15205717086792,
+      0.9601385593414307,
+      70.80000305175781,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      7.4561309814453125,
+      0.0,
+      1.0
+    ],
+    "expected_probability": 0.9907109785396855,
+    "expected_decision": "BLOCK",
+    "top_shap_drivers": [
+      {
+        "feature": "balance_error_orig",
+        "label": "Origin ledger balance discrepancy",
+        "value": 70.8,
+        "shap_impact": 7.4721
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 2.18312
+      },
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.9601,
+        "shap_impact": 1.96245
+      },
+      {
+        "feature": "amount_log",
+        "label": "Transaction amount (log scale)",
+        "value": 7.4561,
+        "shap_impact": 1.06901
+      },
+      {
+        "feature": "cross_border_flag",
+        "label": "Cross-border destination corridor",
+        "value": 1.0,
+        "shap_impact": 1.05882
+      }
+    ]
+  },
+  {
+    "index": 723,
+    "is_fraud": 1,
+    "features": [
+      10.665741920471191,
+      10.68664836883545,
+      0.0,
+      9.933432579040527,
+      9.933432579040527,
+      0.9792881011962891,
+      905.510009765625,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      11.71090030670166,
+      1.0,
+      1.0
+    ],
+    "expected_probability": 0.9995601591269146,
+    "expected_decision": "BLOCK",
+    "top_shap_drivers": [
+      {
+        "feature": "balance_error_orig",
+        "label": "Origin ledger balance discrepancy",
+        "value": 905.51,
+        "shap_impact": 7.94492
+      },
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.9793,
+        "shap_impact": 2.37842
+      },
+      {
+        "feature": "device_mismatch",
+        "label": "Unrecognized device fingerprint",
+        "value": 1.0,
+        "shap_impact": 2.27797
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 1.95769
+      },
+      {
+        "feature": "amount_log",
+        "label": "Transaction amount (log scale)",
+        "value": 10.6657,
+        "shap_impact": 1.53488
+      }
+    ]
+  },
+  {
+    "index": 795,
+    "is_fraud": 1,
+    "features": [
+      6.267446994781494,
+      7.477502346038818,
+      7.124228477478027,
+      5.707840919494629,
+      6.718227863311768,
+      0.2976151406764984,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      6.267446994781494,
+      1.0,
+      1.0
+    ],
+    "expected_probability": 0.9322308126349688,
+    "expected_decision": "BLOCK",
+    "top_shap_drivers": [
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.2976,
+        "shap_impact": 4.50168
+      },
+      {
+        "feature": "device_mismatch",
+        "label": "Unrecognized device fingerprint",
+        "value": 1.0,
+        "shap_impact": 3.07283
+      },
+      {
+        "feature": "cross_border_flag",
+        "label": "Cross-border destination corridor",
+        "value": 1.0,
+        "shap_impact": 2.23883
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 2.15872
+      },
+      {
+        "feature": "old_balance_orig_log",
+        "label": "Origin account starting balance",
+        "value": 7.4775,
+        "shap_impact": 0.76275
+      }
+    ]
+  },
+  {
+    "index": 814,
+    "is_fraud": 1,
+    "features": [
+      9.488323211669922,
+      10.030228614807129,
+      9.15892505645752,
+      7.400815963745117,
+      9.605145454406738,
+      0.5815944075584412,
+      1.8189894035458565e-12,
+      0.0,
+      2.0,
+      1.0,
+      3.0,
+      9.504810333251953,
+      0.0,
+      0.0
+    ],
+    "expected_probability": 0.9993649500251436,
+    "expected_decision": "BLOCK",
+    "top_shap_drivers": [
+      {
+        "feature": "txn_velocity_1h",
+        "label": "1-hour account transaction velocity",
+        "value": 3.0,
+        "shap_impact": 5.63734
+      },
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.5816,
+        "shap_impact": 5.09178
+      },
+      {
+        "feature": "balance_error_orig",
+        "label": "Origin ledger balance discrepancy",
+        "value": 0.0,
+        "shap_impact": 3.07756
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 2.27126
+      },
+      {
+        "feature": "old_balance_orig_log",
+        "label": "Origin account starting balance",
+        "value": 10.0302,
+        "shap_impact": 0.79184
+      }
+    ]
+  },
+  {
+    "index": 867,
+    "is_fraud": 1,
+    "features": [
+      7.92698860168457,
+      7.97501802444458,
+      0.0,
+      8.8383207321167,
+      8.8383207321167,
+      0.9527620673179626,
+      136.33999633789062,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      8.131139755249023,
+      1.0,
+      0.0
+    ],
+    "expected_probability": 0.999217106826182,
+    "expected_decision": "BLOCK",
+    "top_shap_drivers": [
+      {
+        "feature": "balance_error_orig",
+        "label": "Origin ledger balance discrepancy",
+        "value": 136.34,
+        "shap_impact": 9.42406
+      },
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.9528,
+        "shap_impact": 2.48003
+      },
+      {
+        "feature": "device_mismatch",
+        "label": "Unrecognized device fingerprint",
+        "value": 1.0,
+        "shap_impact": 2.10189
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 1.85967
+      },
+      {
+        "feature": "amount_log",
+        "label": "Transaction amount (log scale)",
+        "value": 7.927,
+        "shap_impact": 0.90055
+      }
+    ]
+  },
+  {
+    "index": 927,
+    "is_fraud": 1,
+    "features": [
+      7.647843360900879,
+      8.37633228302002,
+      7.717764854431152,
+      12.534215927124023,
+      12.541732788085938,
+      0.48240751028060913,
+      4.547473508864641e-13,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      7.647843360900879,
+      0.0,
+      0.0
+    ],
+    "expected_probability": 0.9921477996298417,
+    "expected_decision": "BLOCK",
+    "top_shap_drivers": [
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.4824,
+        "shap_impact": 5.78191
+      },
+      {
+        "feature": "balance_error_orig",
+        "label": "Origin ledger balance discrepancy",
+        "value": 0.0,
+        "shap_impact": 5.57982
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 2.37271
+      },
+      {
+        "feature": "old_balance_orig_log",
+        "label": "Origin account starting balance",
+        "value": 8.3763,
+        "shap_impact": 0.79028
+      },
+      {
+        "feature": "amount_log",
+        "label": "Transaction amount (log scale)",
+        "value": 7.6478,
+        "shap_impact": 0.73938
+      }
+    ]
+  },
+  {
+    "index": 0,
+    "is_fraud": 0,
+    "features": [
+      6.01356840133667,
+      5.4658637046813965,
+      0.0,
+      9.98519515991211,
+      10.003816604614258,
+      1.725050687789917,
+      -172.4600067138672,
+      1.0,
+      2.0,
+      1.0,
+      1.0,
+      6.01356840133667,
+      0.0,
+      0.0
+    ],
+    "expected_probability": 9.967573977172033e-06,
+    "expected_decision": "APPROVE",
+    "top_shap_drivers": [
+      {
+        "feature": "old_balance_orig_log",
+        "label": "Origin account starting balance",
+        "value": 5.4659,
+        "shap_impact": -0.67102
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 0.56714
+      },
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 1.7251,
+        "shap_impact": -0.19238
+      },
+      {
+        "feature": "cross_border_flag",
+        "label": "Cross-border destination corridor",
+        "value": 0.0,
+        "shap_impact": -0.11228
+      },
+      {
+        "feature": "device_mismatch",
+        "label": "Unrecognized device fingerprint",
+        "value": 0.0,
+        "shap_impact": -0.10058
+      }
+    ]
+  },
+  {
+    "index": 1,
+    "is_fraud": 0,
+    "features": [
+      5.513307571411133,
+      6.085978984832764,
+      5.261030673980713,
+      7.23156213760376,
+      7.395936489105225,
+      0.5617423057556152,
+      0.0,
+      0.0,
+      3.0,
+      0.0,
+      1.0,
+      6.985151290893555,
+      0.0,
+      0.0
+    ],
+    "expected_probability": 1.3051238555550789e-05,
+    "expected_decision": "APPROVE",
+    "top_shap_drivers": [
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.5617,
+        "shap_impact": 1.38148
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 0.0,
+        "shap_impact": -0.84928
+      },
+      {
+        "feature": "old_balance_orig_log",
+        "label": "Origin account starting balance",
+        "value": 6.086,
+        "shap_impact": -0.59414
+      },
+      {
+        "feature": "new_balance_orig_log",
+        "label": "Origin account remaining balance",
+        "value": 5.261,
+        "shap_impact": -0.18163
+      },
+      {
+        "feature": "amount_sum_24h_log",
+        "label": "24-hour cumulative account outflow",
+        "value": 6.9852,
+        "shap_impact": 0.12318
+      }
+    ]
+  },
+  {
+    "index": 2,
+    "is_fraud": 0,
+    "features": [
+      4.471981525421143,
+      6.337728023529053,
+      6.171658992767334,
+      9.403792381286621,
+      9.410898208618164,
+      0.15301232039928436,
+      0.0,
+      0.0,
+      3.0,
+      0.0,
+      1.0,
+      4.471981525421143,
+      0.0,
+      0.0
+    ],
+    "expected_probability": 6.994764189285214e-06,
+    "expected_decision": "APPROVE",
+    "top_shap_drivers": [
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.153,
+        "shap_impact": -0.37193
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 0.0,
+        "shap_impact": -0.36176
+      },
+      {
+        "feature": "device_mismatch",
+        "label": "Unrecognized device fingerprint",
+        "value": 0.0,
+        "shap_impact": -0.07668
+      },
+      {
+        "feature": "amount_log",
+        "label": "Transaction amount (log scale)",
+        "value": 4.472,
+        "shap_impact": -0.07367
+      },
+      {
+        "feature": "old_balance_orig_log",
+        "label": "Origin account starting balance",
+        "value": 6.3377,
+        "shap_impact": 0.06994
+      }
+    ]
+  },
+  {
+    "index": 3,
+    "is_fraud": 0,
+    "features": [
+      3.6936182975769043,
+      7.249691009521484,
+      7.221456050872803,
+      7.6586761474609375,
+      7.677001953125,
+      0.027840331196784973,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      5.175019264221191,
+      0.0,
+      0.0
+    ],
+    "expected_probability": 6.726798501150662e-06,
+    "expected_decision": "APPROVE",
+    "top_shap_drivers": [
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.0278,
+        "shap_impact": -0.47581
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 0.0,
+        "shap_impact": -0.40163
+      },
+      {
+        "feature": "amount_log",
+        "label": "Transaction amount (log scale)",
+        "value": 3.6936,
+        "shap_impact": -0.07968
+      },
+      {
+        "feature": "device_mismatch",
+        "label": "Unrecognized device fingerprint",
+        "value": 0.0,
+        "shap_impact": -0.06727
+      },
+      {
+        "feature": "amount_sum_24h_log",
+        "label": "24-hour cumulative account outflow",
+        "value": 5.175,
+        "shap_impact": -0.06199
+      }
+    ]
+  },
+  {
+    "index": 4,
+    "is_fraud": 0,
+    "features": [
+      5.1231303215026855,
+      8.235276222229004,
+      8.190027236938477,
+      9.895633697509766,
+      9.904006958007812,
+      0.044240232557058334,
+      0.0,
+      0.0,
+      2.0,
+      1.0,
+      1.0,
+      5.1231303215026855,
+      0.0,
+      0.0
+    ],
+    "expected_probability": 9.877839651428813e-06,
+    "expected_decision": "APPROVE",
+    "top_shap_drivers": [
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.0442,
+        "shap_impact": -0.75035
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 0.48073
+      },
+      {
+        "feature": "old_balance_orig_log",
+        "label": "Origin account starting balance",
+        "value": 8.2353,
+        "shap_impact": 0.15258
+      },
+      {
+        "feature": "amount_log",
+        "label": "Transaction amount (log scale)",
+        "value": 5.1231,
+        "shap_impact": -0.15157
+      },
+      {
+        "feature": "amount_sum_24h_log",
+        "label": "24-hour cumulative account outflow",
+        "value": 5.1231,
+        "shap_impact": -0.11459
+      }
+    ]
+  },
+  {
+    "index": 5,
+    "is_fraud": 0,
+    "features": [
+      4.7780303955078125,
+      7.612188339233398,
+      7.55214786529541,
+      7.609044075012207,
+      7.66585636138916,
+      0.058273594826459885,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      5.77200174331665,
+      0.0,
+      0.0
+    ],
+    "expected_probability": 6.726798501150662e-06,
+    "expected_decision": "APPROVE",
+    "top_shap_drivers": [
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.0583,
+        "shap_impact": -0.49411
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 0.0,
+        "shap_impact": -0.42775
+      },
+      {
+        "feature": "old_balance_orig_log",
+        "label": "Origin account starting balance",
+        "value": 7.6122,
+        "shap_impact": 0.10509
+      },
+      {
+        "feature": "amount_log",
+        "label": "Transaction amount (log scale)",
+        "value": 4.778,
+        "shap_impact": -0.07712
+      },
+      {
+        "feature": "amount_sum_24h_log",
+        "label": "24-hour cumulative account outflow",
+        "value": 5.772,
+        "shap_impact": -0.06764
+      }
+    ]
+  },
+  {
+    "index": 6,
+    "is_fraud": 0,
+    "features": [
+      5.1726975440979,
+      10.7568998336792,
+      10.753157615661621,
+      10.30591106414795,
+      10.311758041381836,
+      0.0037354454398155212,
+      0.0,
+      0.0,
+      2.0,
+      1.0,
+      1.0,
+      5.1726975440979,
+      0.0,
+      0.0
+    ],
+    "expected_probability": 1.0979953564629137e-05,
+    "expected_decision": "APPROVE",
+    "top_shap_drivers": [
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.0037,
+        "shap_impact": -0.70676
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 0.48966
+      },
+      {
+        "feature": "old_balance_orig_log",
+        "label": "Origin account starting balance",
+        "value": 10.7569,
+        "shap_impact": 0.19113
+      },
+      {
+        "feature": "new_balance_orig_log",
+        "label": "Origin account remaining balance",
+        "value": 10.7532,
+        "shap_impact": -0.12767
+      },
+      {
+        "feature": "amount_log",
+        "label": "Transaction amount (log scale)",
+        "value": 5.1727,
+        "shap_impact": -0.10613
+      }
+    ]
+  },
+  {
+    "index": 7,
+    "is_fraud": 0,
+    "features": [
+      5.63621711730957,
+      7.183149814605713,
+      6.944713592529297,
+      9.09080696105957,
+      9.121809005737305,
+      0.2121407687664032,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      5.63621711730957,
+      0.0,
+      0.0
+    ],
+    "expected_probability": 6.8617208961183e-06,
+    "expected_decision": "APPROVE",
+    "top_shap_drivers": [
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 0.0,
+        "shap_impact": -0.48333
+      },
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.2121,
+        "shap_impact": -0.43077
+      },
+      {
+        "feature": "device_mismatch",
+        "label": "Unrecognized device fingerprint",
+        "value": 0.0,
+        "shap_impact": -0.09788
+      },
+      {
+        "feature": "amount_sum_24h_log",
+        "label": "24-hour cumulative account outflow",
+        "value": 5.6362,
+        "shap_impact": -0.08165
+      },
+      {
+        "feature": "amount_log",
+        "label": "Transaction amount (log scale)",
+        "value": 5.6362,
+        "shap_impact": 0.07859
+      }
+    ]
+  },
+  {
+    "index": 8,
+    "is_fraud": 0,
+    "features": [
+      5.639919281005859,
+      8.33987808227539,
+      8.270561218261719,
+      7.81022310256958,
+      7.917944431304932,
+      0.06696946918964386,
+      0.0,
+      0.0,
+      2.0,
+      1.0,
+      1.0,
+      5.939170837402344,
+      0.0,
+      0.0
+    ],
+    "expected_probability": 1.1999764831047155e-05,
+    "expected_decision": "APPROVE",
+    "top_shap_drivers": [
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.067,
+        "shap_impact": -0.76396
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 1.0,
+        "shap_impact": 0.50546
+      },
+      {
+        "feature": "new_balance_dest_log",
+        "label": "Destination ending balance",
+        "value": 7.9179,
+        "shap_impact": -0.24344
+      },
+      {
+        "feature": "old_balance_orig_log",
+        "label": "Origin account starting balance",
+        "value": 8.3399,
+        "shap_impact": 0.16522
+      },
+      {
+        "feature": "amount_log",
+        "label": "Transaction amount (log scale)",
+        "value": 5.6399,
+        "shap_impact": 0.12173
+      }
+    ]
+  },
+  {
+    "index": 9,
+    "is_fraud": 0,
+    "features": [
+      2.9972312450408936,
+      5.407664775848389,
+      5.318511962890625,
+      6.765753746032715,
+      6.787450313568115,
+      0.08529424667358398,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      2.9972312450408936,
+      0.0,
+      0.0
+    ],
+    "expected_probability": 5.844295420258202e-06,
+    "expected_decision": "APPROVE",
+    "top_shap_drivers": [
+      {
+        "feature": "amount_to_balance_ratio",
+        "label": "Share of balance transferred",
+        "value": 0.0853,
+        "shap_impact": -0.32356
+      },
+      {
+        "feature": "is_high_risk_type",
+        "label": "High-risk TRANSFER / CASH_OUT channel",
+        "value": 0.0,
+        "shap_impact": -0.29979
+      },
+      {
+        "feature": "old_balance_orig_log",
+        "label": "Origin account starting balance",
+        "value": 5.4077,
+        "shap_impact": -0.21636
+      },
+      {
+        "feature": "amount_log",
+        "label": "Transaction amount (log scale)",
+        "value": 2.9972,
+        "shap_impact": -0.08468
+      },
+      {
+        "feature": "device_mismatch",
+        "label": "Unrecognized device fingerprint",
+        "value": 0.0,
+        "shap_impact": -0.07619
+      }
+    ]
+  }
+]

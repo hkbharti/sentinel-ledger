@@ -1,0 +1,98 @@
+{
+  "model_version": "lgbm-paysim-v1.0",
+  "trained_at_utc": "2026-12-27T09:03:45.472734+00:00",
+  "dataset_source": "synthetic_paysim_v1:60000",
+  "feature_columns": [
+    "amount_log",
+    "old_balance_orig_log",
+    "new_balance_orig_log",
+    "old_balance_dest_log",
+    "new_balance_dest_log",
+    "amount_to_balance_ratio",
+    "balance_error_orig",
+    "orig_account_emptied",
+    "txn_type_code",
+    "is_high_risk_type",
+    "txn_velocity_1h",
+    "amount_sum_24h_log",
+    "device_mismatch",
+    "cross_border_flag"
+  ],
+  "feature_display_names": {
+    "amount_log": "Transaction amount (log scale)",
+    "old_balance_orig_log": "Origin account starting balance",
+    "new_balance_orig_log": "Origin account remaining balance",
+    "old_balance_dest_log": "Destination starting balance",
+    "new_balance_dest_log": "Destination ending balance",
+    "amount_to_balance_ratio": "Share of balance transferred",
+    "balance_error_orig": "Origin ledger balance discrepancy",
+    "orig_account_emptied": "Origin account emptied to $0",
+    "txn_type_code": "Transaction channel type",
+    "is_high_risk_type": "High-risk TRANSFER / CASH_OUT channel",
+    "txn_velocity_1h": "1-hour account transaction velocity",
+    "amount_sum_24h_log": "24-hour cumulative account outflow",
+    "device_mismatch": "Unrecognized device fingerprint",
+    "cross_border_flag": "Cross-border destination corridor"
+  },
+  "splits": {
+    "train_rows": 42051,
+    "train_fraud_rate": 0.01389,
+    "val_rows": 9094,
+    "val_fraud_rate": 0.01506,
+    "test_rows": 8855,
+    "test_fraud_rate": 0.01344
+  },
+  "thresholds": {
+    "block": 0.044706,
+    "review": 0.01
+  },
+  "onnx_max_parity_diff": 1.1372385852470579e-07,
+  "validation_metrics": {
+    "pr_auc": 0.96786,
+    "roc_auc": 0.99896,
+    "block_operating_point": {
+      "threshold": 0.044706,
+      "recall": 0.9708,
+      "precision": 0.665,
+      "fpr": 0.00748,
+      "tp": 133,
+      "fp": 67,
+      "fn": 4,
+      "tn": 8890
+    },
+    "review_operating_point": {
+      "threshold": 0.01,
+      "recall": 0.9708,
+      "precision": 0.5115,
+      "fpr": 0.01418,
+      "tp": 133,
+      "fp": 127,
+      "fn": 4,
+      "tn": 8830
+    }
+  },
+  "test_metrics": {
+    "pr_auc": 0.94283,
+    "roc_auc": 0.99809,
+    "block_operating_point": {
+      "threshold": 0.044706,
+      "recall": 0.9412,
+      "precision": 0.6292,
+      "fpr": 0.00755,
+      "tp": 112,
+      "fp": 66,
+      "fn": 7,
+      "tn": 8670
+    },
+    "review_operating_point": {
+      "threshold": 0.01,
+      "recall": 0.958,
+      "precision": 0.4851,
+      "fpr": 0.01385,
+      "tp": 114,
+      "fp": 121,
+      "fn": 5,
+      "tn": 8615
+    }
+  }
+}
