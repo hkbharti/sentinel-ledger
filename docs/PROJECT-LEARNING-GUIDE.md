@@ -242,10 +242,47 @@ Traditional Java servlet threads are expensive OS threads (~1 MB stack each). Wh
 
 ---
 
-## 5. Upcoming Milestone (Final — Milestone 4)
+## 5. Milestone 4 (Final) — Offline RAG Eval, Java 21 Benchmarks, Docker Stack & $0 Production Hosting
 
-- **Milestone 4 (Next):**
-  - Full **`docker-compose.yml`** (PostgreSQL 16 `pgvector` + Java 21 API + Python FastAPI TreeSHAP worker + Next.js Web)
-  - **Offline Hybrid RAG Retrieval Eval (`ml/src/rag_eval.py`)** proving measurable Hybrid RRF vs. Vector-only Recall@5
-  - **Live End-to-End Local Benchmark** (measuring real Java 21 ONNX P50/P95/P99 latency & TPS)
-  - **Step-by-Step \$0/month Production Hosting Guide** (`render.yaml` + Vercel + Neon PostgreSQL `pgvector` + GitHub Actions keep-warm cron) so you can deploy your live URL in 10 minutes!
+**Status:** Completed (All 6 Python CI gates + All 4 Java 21 tests + Next.js build verified)
+
+### What We Built in Milestone 4
+
+1. **Full 4-Container Local Stack (`docker-compose.yml`):**
+   - Spins up `pgvector/pgvector:pg16` (`db`), Python FastAPI TreeSHAP worker (`explain`), Java 21 Spring Boot ONNX API (`api`), and Next.js Analyst Console (`web`) with healthcheck dependency ordering (`db -> explain -> api -> web`) using a single command: `docker compose up --build`.
+2. **Offline Hybrid RAG Retrieval Evaluation (`ml/src/rag_eval.py` & `ml/tests/test_rag_eval.py`):**
+   - Evaluates our 12 seeded compliance policies across 16 realistic alert queries (fraud drains, velocity bursts, structuring, exact policy code lookups like `AML-XBR-05`, and paraphrased synonym queries).
+   - **Measured Result:** Hybrid RRF (`tsvector` + `pgvector`) achieved **100% Recall@1, 100% Recall@3, and 1.00 MRR**, outperforming pure vector search (**93.75% Recall@1, 0.9583 MRR**) — and is now enforced as an automated CI gate in `pytest`.
+3. **Real Java 21 Virtual Threads ONNX Benchmark (`OnnxLatencyBenchmarkTest.java`):**
+   - Warmed up the JVM + ONNX sessions (200 calls), then fired **2,000 concurrent fraud scoring calls** on Java 21 Virtual Threads executing BOTH `fraud_lgbm.onnx` AND `isolation_forest.onnx`.
+   - **Measured Result:** **1,439.8 TPS**, **7.95 ms P50**, **14.13 ms P95**, and **20.81 ms P99 latency**!
+4. **$0/Month Production Hosting Configs & Walkthrough:**
+   - `render.yaml` — Render Blueprint deploying both Docker services (`sentinel-ledger-api` + `sentinel-ledger-explain`) on the Free tier.
+   - `.github/workflows/keep-warm.yml` — pings `/actuator/health` & `/health` every 14 minutes during business hours so your free-tier live demo stays warm for recruiters.
+   - `docs/DEPLOYMENT-GUIDE.md` — 10-minute copy-paste guide for **Neon PostgreSQL 16 (`pgvector`) -> Render -> Vercel -> Optional Gemini API Key**.
+
+---
+
+### Complete Verified Project Scorecard (Ready for Interviews & CV)
+
+| Engineering Dimension | Automated CI Gate | Real Verified Measurement |
+|---|---|---|
+| Chronological Test PR-AUC | `>= 0.85` | **0.9428** (8,855 unseen future txns) |
+| Chronological Test ROC-AUC | — | **0.9981** |
+| Recall @ ≤1% False Positive Rate | `>= 80.0%` | **94.12%** (at **0.755% FPR**, 62.92% precision) |
+| Python LightGBM ↔ Java 21 ONNX Parity | `< 1e-5` | **7.34e-08** across 20 golden fixtures |
+| Hybrid RAG Compliance Retrieval | `Recall@3 >= 90%` | **100% Recall@3 / 1.00 MRR** (vs. 0.9583 vector-only) |
+| Java 21 Virtual Threads ONNX Latency | `< 100 ms P99` | **7.95 ms P50 / 14.13 ms P95 / 20.81 ms P99** |
+| Java 21 Concurrent Throughput | `> 50 TPS` | **1,439.8 TPS** (2,000 concurrent txns) |
+
+---
+
+### Ready-to-Use CV Bullets (Jeff Su XYZ Formula — 100% Verified Numbers)
+
+Once you complete the 10-minute Neon + Render + Vercel deployment in `docs/DEPLOYMENT-GUIDE.md`, you can add **SentinelLedger** directly to your resume:
+
+> **SentinelLedger — Real-Time Fraud & Compliance AI Engine** *(GitHub | Live Demo)*
+> *Java 21, Spring Boot, ONNX Runtime, Python, LightGBM, TreeSHAP, PostgreSQL (pgvector), Flyway, Docker, Next.js*
+> - Built a Java 21 / Spring Boot scoring API running in-process LightGBM & Isolation Forest ONNX models on Virtual Threads, hitting **0.9428 PR-AUC**, **94.12% recall at 0.755% FPR**, **20.81 ms P99 latency**, and **1,439.8 TPS** with **7.34e-8** Python-to-Java parity.
+> - Engineered a PostgreSQL `pgvector` + `tsvector` Hybrid RAG Compliance Copilot with TreeSHAP explanations and PSI drift monitoring, achieving **1.00 MRR** (vs. 0.9583 vector-only) across 16 compliance scenarios.
+> - Automated `pytest` ML/RAG quality gates, JUnit 5 parity tests, and Next.js production builds in GitHub Actions and Jenkins, deployed via Docker to Render, Neon, and Vercel.

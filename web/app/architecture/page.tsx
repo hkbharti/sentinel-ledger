@@ -100,6 +100,16 @@ export default function ArchitecturePage() {
                 <td className="font-mono-nums px-5 py-3 font-semibold text-[var(--success)]">7.34e-08 (20 golden fixtures)</td>
               </tr>
               <tr>
+                <td className="px-5 py-3 font-medium text-[var(--ink)]">Hybrid RAG Compliance Retrieval (RRF)</td>
+                <td className="font-mono-nums px-5 py-3 text-[var(--muted)]">Recall@3 &ge; 90%</td>
+                <td className="font-mono-nums px-5 py-3 font-semibold text-[var(--success)]">100% Recall@3 / 1.00 MRR (vs. 0.9583 vector-only)</td>
+              </tr>
+              <tr>
+                <td className="px-5 py-3 font-medium text-[var(--ink)]">Java 21 Virtual Threads ONNX Benchmark</td>
+                <td className="font-mono-nums px-5 py-3 text-[var(--muted)]">2,000 concurrent txns</td>
+                <td className="font-mono-nums px-5 py-3 font-semibold text-[var(--success)]">1,439.8 TPS • 7.95 ms P50 • 20.81 ms P99</td>
+              </tr>
+              <tr>
                 <td className="px-5 py-3 font-medium text-[var(--ink)]">Exported ONNX Artifact Footprint</td>
                 <td className="font-mono-nums px-5 py-3 text-[var(--muted)]">Lightweight JVM bundle</td>
                 <td className="font-mono-nums px-5 py-3 font-semibold text-[var(--ink)]">338 KB LightGBM + 877 KB IsoForest</td>

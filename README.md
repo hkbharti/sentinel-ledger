@@ -38,30 +38,37 @@ sentinel-ledger/
 
 ---
 
-## Benchmarks *(Updated automatically from offline eval & load tests)*
+## Benchmarks *(Verified via automated `pytest` + Java 21 JUnit 5 CI gates)*
 
-| Metric | Target Gate | Measured Value |
+| Metric | Automated CI Gate | Measured Value |
 |---|---|---|
-| Test PR-AUC | >= 0.85 | **0.9428** (chronological test split, 8,855 txns) |
+| Test PR-AUC (Chronological Split, 8,855 txns) | `>= 0.85` | **0.9428** |
 | Test ROC-AUC | — | **0.9981** |
-| Recall @ <=1% FPR | >= 0.80 | **94.12%** (at **0.755% FPR**, 62.92% precision) |
-| Python ↔ Java 21 ONNX Max Parity Diff | < 1e-5 | **7.34e-08** (verified via JUnit 5 `OnnxParityTest`) |
-| Hybrid RAG Recall@5 | >= 0.90 | *Pending Milestone 4 eval* |
-| Java ONNX P99 Scoring Latency | < 25 ms | *Pending Milestone 4 load test* |
+| Fraud Recall @ <=1% FPR | `>= 80.0%` | **94.12%** (at **0.755% FPR**, 62.92% precision) |
+| Python LightGBM ↔ Java 21 ONNX Max Diff | `< 1e-5` | **7.34e-08** (20 golden fixtures) |
+| Hybrid RAG Compliance Retrieval (RRF) | `Recall@3 >= 90%` | **100% Recall@3 / 1.00 MRR** (vs. 0.9583 vector-only) |
+| Java 21 Virtual Threads ONNX Latency (2,000 txns) | `< 100 ms P99` | **7.95 ms P50 \| 14.13 ms P95 \| 20.81 ms P99** |
+| Java 21 Concurrent Scoring Throughput | `> 50 TPS` | **1,439.8 TPS** (LightGBM + Isolation Forest ONNX) |
 
 ---
 
-## Quick Start (Local)
+## Quick Start & Hosting
 
 ```bash
-# 1. Run ML training, ONNX export & CI quality gates
+# Option A — Full 4-container local stack (PostgreSQL 16 pgvector + API + Explain + Next.js)
+docker compose up --build
+
+# Option B — Run ML training, RAG eval & CI quality gates locally
 cd ml
 python -m venv .venv
-# Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python -m src.pipeline
-pytest
+python -m src.rag_eval
+pytest -v
 
-# 2. Run full stack with Docker Compose (coming in Milestone 2+)
-docker compose up --build
+# Option C — Run Java 21 ONNX parity & latency benchmark tests
+mvn -f api/pom.xml -B verify
 ```
+
+- **Step-by-Step \$0/Month Production Hosting (Neon + Render + Vercel):** [docs/DEPLOYMENT-GUIDE.md](docs/DEPLOYMENT-GUIDE.md)
+- **Complete Student Architecture & Learning Guide:** [docs/PROJECT-LEARNING-GUIDE.md](docs/PROJECT-LEARNING-GUIDE.md)

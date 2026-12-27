@@ -1,0 +1,41 @@
+# Render Blueprint for $0/month hosting of SentinelLedger Java 21 API + Python TreeSHAP Worker
+# Pair with Neon PostgreSQL 16 (pgvector free tier) and Vercel (Next.js Hobby free tier)
+
+services:
+  - type: web
+    name: sentinel-ledger-explain
+    runtime: docker
+    plan: free
+    dockerfilePath: ./explain-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: ARTIFACTS_DIR
+        value: /app/artifacts
+
+  - type: web
+    name: sentinel-ledger-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: SENTINEL_STORAGE_MODE
+        value: postgres
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: EXPLAIN_SERVICE_URL
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://*.vercel.app,http://localhost:3000
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
