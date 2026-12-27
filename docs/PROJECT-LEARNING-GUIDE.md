@@ -192,7 +192,60 @@ Traditional Java servlet threads are expensive OS threads (~1 MB stack each). Wh
 
 ---
 
-## 4. Upcoming Milestones (Will Be Updated Step-by-Step)
+## 4. Milestone 3 — Next.js + TypeScript Analyst Risk Console (`web/`)
 
-- **Milestone 3 (Next):** Next.js 16 + TypeScript Analyst Risk Console (`web/`) — implementing our approved clean FinTech UI (`Live Console`, `Alert Investigation Drawer` with TreeSHAP bars & 1-click SAR Copilot, `Model Health & PSI Drift`, `How It Works`).
-- **Milestone 4:** End-to-end Docker Compose stack, Bash load benchmarks (TPS & P99 latency), RAG Recall@5 offline eval, and **\$0/month live hosting** (Vercel + Neon PostgreSQL + Render Docker + GitHub Actions keep-warm).
+**Status:** Completed (`npm run typecheck` + `npm run build` passed cleanly)
+
+### What We Built (File-by-File Breakdown)
+
+1. **Design System & App Shell (`web/app/globals.css`, `layout.tsx`, `components/site-header.tsx`):**
+   - **Light-mode first FinTech design** (`#F8FAFC` slate canvas, crisp `#FFFFFF` cards, subtle `#E2E8F0` borders, Banking Indigo `#1D4ED8` accent) with a 1-click **Dark Mode toggle** persisted in `localStorage`.
+   - **Typography:** `Inter` for clean UI labels and `JetBrains Mono` with `font-variant-numeric: tabular-nums` so currency amounts (`$18,450.00`), risk percentages (`94.2%`), latencies (`1.85 ms`), and PSI scores align perfectly vertically in tables.
+   - **Flat 3-Tab Top Navigation:** `Live Console` (`/`), `Model Health` (`/monitoring`), and `How It Works` (`/architecture`) — zero clutter, zero login wall.
+
+2. **Typed API Client (`web/lib/api.ts`):**
+   - Strict TypeScript interfaces matching every Java 21 `record` in `ApiModels.java` 1-to-1 (`TransactionSummary`, `AlertDetailResponse`, `ShapDriver`, `SarDraftResponse`, `PolicyCitation`, `MonitoringSummaryResponse`, `DriftReportResponse`).
+   - Reads `NEXT_PUBLIC_API_URL` (defaults to `http://localhost:8080` locally, switches to your Render URL in Vercel production with zero code changes).
+
+3. **Live Fraud Scoring Console (`web/components/live-console.tsx`, `custom-txn-modal.tsx`, `decision-badge.tsx`):**
+   - **1-Click Scenario Bar:** `+ Normal Payment`, `+ Velocity Spike`, `+ Account Takeover`, plus a **`+ Custom`** modal where visitors can type their own amount, starting balance, country code, 1h velocity, and device mismatch flag and score it live on Java 21 ONNX.
+   - **4 Compact KPI Cards:** `Transactions Scored`, `Blocked / Review`, `P99 Scoring Latency`, and `Feature Drift (Max PSI)`.
+   - **Filterable & Searchable Transaction Feed:** Filter pills (`All`, `Block`, `Review`, `Approve`) + instant search by TXN ID, Account ID, Channel, or Country.
+
+4. **Slide-Over Alert Investigation Drawer (`web/components/alert-drawer.tsx`):**
+   - Opens smoothly on any row click without losing your place in the transaction table (responsive full-screen sheet on mobile, `520px` side drawer on desktop).
+   - **Decision Banner:** Shows `BLOCK` / `REVIEW` / `APPROVE` badge, exact Java ONNX `inferenceMs`, LightGBM Fraud Risk %, and Isolation Forest Anomaly Score %.
+   - **TreeSHAP Explainability Card:** Diverging red (pushes risk UP) vs. green (pushes risk DOWN) horizontal bars explaining the top 5 plain-English risk drivers.
+   - **Compliance SAR Copilot:** 1-click **`Generate SAR Draft`** button displaying the Executive Summary, Recommended Action, Generation Mode badge (`GEMINI` or `DETERMINISTIC_RAG_FALLBACK`), and **clickable Policy Citation Chips** that expand to reveal the exact retrieved bank compliance snippet and its PostgreSQL Hybrid RRF score.
+   - **Analyst Disposition & Audit Trail:** `Confirm Fraud` and `False Positive` buttons write directly to PostgreSQL `analyst_audit_log` and refresh the audit trail immediately.
+
+5. **Model Health & PSI Drift Page (`web/app/monitoring/page.tsx`, `components/monitoring-view.tsx`):**
+   - Displays our CI-verified offline evaluation scorecard (`PR-AUC 0.9428`, `Recall@<=1%FPR 94.12%`, `Java <-> Python ONNX Parity 7.34e-8`, live `P50 / P99 ms`).
+   - Shows live feature **Population Stability Index (PSI)** bars against the `0.10` Monitor and `0.20` Drift Alert thresholds, with a **`Simulate Distribution Drift`** toggle so recruiters can watch a live drift alert trigger on screen.
+
+6. **How It Works Page (`web/app/architecture/page.tsx`) & Production `web/Dockerfile`:**
+   - Gives recruiters and interviewers a clean 1-page visual summary of the **Hot Path vs. Cold Path** architecture, engineering trade-offs, and verified benchmark table.
+
+---
+
+### Why We Made Key Frontend Decisions (Student Notes)
+
+1. **Zero Login Wall for Portfolio Demos:** Most hiring managers spend less than 45 seconds clicking a live demo link from a CV. Putting a signup/login screen on `/` drops engagement by 80%+. Pre-seeding 6 realistic transactions and placing 1-click scenario buttons at the top lets anyone experience ONNX scoring, TreeSHAP, and Hybrid RAG SAR drafting in **10 seconds**.
+2. **Slide-Over Investigation Drawer Instead of Page Jumps:** In real banking fraud ops centers (like Stripe Radar or Feedzai), analysts triage dozens of alerts in a row. Keeping the feed visible behind a slide-over drawer makes triage fast, calm, and intuitive.
+3. **Tabular Monospace Numbers (`tabular-nums`):** Without `tabular-nums`, `$1,111.11` is narrower than `$8,888.88`, causing financial tables to jitter visually. Enforcing `tabular-nums` gives the interface an authentic institutional FinTech polish.
+
+---
+
+### Interview Q&A Cheat Sheet (Milestone 3)
+- **Q: How does your Next.js frontend stay decoupled from your Java backend across local dev and Vercel production?**
+  - *A:* All API calls go through a single typed module (`web/lib/api.ts`) parameterized by `NEXT_PUBLIC_API_URL`, with Spring `CorsConfig` allowing `localhost:3000` and `https://*.vercel.app`. Every payload mirrors Java 21 `record` DTOs strictly in TypeScript, verified on every push by `npm run typecheck && npm run build` in GitHub Actions.
+
+---
+
+## 5. Upcoming Milestone (Final — Milestone 4)
+
+- **Milestone 4 (Next):**
+  - Full **`docker-compose.yml`** (PostgreSQL 16 `pgvector` + Java 21 API + Python FastAPI TreeSHAP worker + Next.js Web)
+  - **Offline Hybrid RAG Retrieval Eval (`ml/src/rag_eval.py`)** proving measurable Hybrid RRF vs. Vector-only Recall@5
+  - **Live End-to-End Local Benchmark** (measuring real Java 21 ONNX P50/P95/P99 latency & TPS)
+  - **Step-by-Step \$0/month Production Hosting Guide** (`render.yaml` + Vercel + Neon PostgreSQL `pgvector` + GitHub Actions keep-warm cron) so you can deploy your live URL in 10 minutes!
