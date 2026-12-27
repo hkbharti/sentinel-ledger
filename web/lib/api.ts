@@ -120,10 +120,21 @@ export interface MonitoringSummaryResponse {
   thresholds: Record<string, number>;
 }
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080').replace(/\/$/, '');
+const PRODUCTION_RENDER_API = 'https://sentinel-ledger-api-29pf.onrender.com';
+
+function resolveApiBase(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (configured && configured !== 'https://sentinel-ledger-api.onrender.com') {
+    return configured.replace(/\/$/, '');
+  }
+  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.onrender.com')) {
+    return PRODUCTION_RENDER_API;
+  }
+  return 'http://localhost:8080';
+}
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${resolveApiBase()}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
@@ -139,7 +150,9 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  baseUrl: API_BASE,
+  get baseUrl() {
+    return resolveApiBase();
+  },
   listTransactions: (decision = 'ALL', limit = 40) =>
     requestJson<TransactionSummary[]>(`/api/v1/transactions?decision=${encodeURIComponent(decision)}&limit=${limit}`),
   simulateScenario: (scenario: 'normal' | 'velocity' | 'cross_border' | 'takeover') =>

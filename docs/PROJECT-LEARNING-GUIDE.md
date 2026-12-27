@@ -244,7 +244,11 @@ Traditional Java servlet threads are expensive OS threads (~1 MB stack each). Wh
 
 ## 5. Milestone 4 (Final) — Offline RAG Eval, Java 21 Benchmarks, Docker Stack & $0 Production Hosting
 
-**Status:** Completed (All 6 Python CI gates + All 4 Java 21 tests + Next.js build verified)
+**Status:** Completed & **Deployed Live**!
+- **Live Website:** https://sentinel-ledger-web.onrender.com
+- **Live Java 21 ONNX API:** https://sentinel-ledger-api-29pf.onrender.com/actuator/health
+- **Live TreeSHAP & PSI Worker:** https://sentinel-ledger-explain.onrender.com/health
+- **Database:** Neon PostgreSQL 16 + `pgvector` (Flyway `V1`–`V5` applied)
 
 ### What We Built in Milestone 4
 
