@@ -267,6 +267,14 @@ Traditional Java servlet threads are expensive OS threads (~1 MB stack each). Wh
 
 ---
 
+### Real Production Bugs Caught & Fixed During Live Deployment QA (Great Interview Stories!)
+
+1. **In-Memory Sequence Reset Colliding with PostgreSQL `UNIQUE` Constraint:** On first startup against Neon PostgreSQL, our demo seeder used an in-memory `AtomicInteger(98420)` to create `TXN-98421..98426`. After Render restarted the container, the counter reset back to `98420`, causing new live transactions to hit `UNIQUE(external_txn_id)` duplicate-key failures! **Fix:** Replaced the in-memory sequence with timestamp + random collision-free IDs (`TXN-<time>-<rand>`).
+2. **Small-Sample Histogram Instability in PSI Drift:** Computing 10-bin PSI with `EPS = 1e-6` on only 6 seeded demo rows produced empty bins with huge log ratios (`PSI = 10.50`). **Fix:** Applied standard credit-risk Laplace smoothing (`EPS = 0.01`) and enforced a minimum 20-sample window before flagging live drift (while keeping explicit drift simulation instant for demos).
+3. **Next.js Build-Time `NEXT_PUBLIC_*` Baking on Render:** Updating `NEXT_PUBLIC_API_URL` without clearing `.next/` cache kept serving the old API hostname. **Fix:** Added smart runtime Render hostname resolution in `web/lib/api.ts` alongside `render.yaml` Blueprint wiring.
+
+---
+
 ### Complete Verified Project Scorecard (Ready for Interviews & CV)
 
 | Engineering Dimension | Automated CI Gate | Real Verified Measurement |

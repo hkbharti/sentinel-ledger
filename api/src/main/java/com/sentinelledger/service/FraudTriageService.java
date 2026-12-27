@@ -28,7 +28,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.atomic.AtomicInteger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -41,7 +40,6 @@ import org.springframework.stereotype.Service;
 public class FraudTriageService {
 
     private static final Logger log = LoggerFactory.getLogger(FraudTriageService.class);
-    private final AtomicInteger txnSeq = new AtomicInteger(98420);
 
     private final FeatureExtractor featureExtractor;
     private final OnnxFraudScorer scorer;
@@ -90,7 +88,7 @@ public class FraudTriageService {
 
     public TransactionSummary scoreTransaction(ScoreTransactionRequest req) {
         String extId = (req.externalTxnId() == null || req.externalTxnId().isBlank())
-                ? "TXN-" + txnSeq.incrementAndGet()
+                ? generateUniqueTxnId()
                 : req.externalTxnId().trim();
 
         VelocityStats velocity = repository.computeAccountVelocity(req.accountId());
@@ -202,6 +200,12 @@ public class FraudTriageService {
                     "IN", false, 1, new BigDecimal("94.50")
             );
         };
+    }
+
+    private static String generateUniqueTxnId() {
+        long timePart = (System.currentTimeMillis() / 100) % 100_000;
+        int randPart = ThreadLocalRandom.current().nextInt(100, 999);
+        return String.format(Locale.ROOT, "TXN-%05d-%03d", timePart, randPart);
     }
 
     private static double percentile(List<Double> sorted, double p) {

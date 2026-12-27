@@ -12,7 +12,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 ARTIFACTS_DIR = Path(os.getenv("ARTIFACTS_DIR", str(Path(__file__).resolve().parent.parent / "ml" / "artifacts")))
-EPS = 1e-6
+EPS = 1e-2
 
 app = FastAPI(title="SentinelLedger Explainability & Drift Worker", version="1.0.0")
 
