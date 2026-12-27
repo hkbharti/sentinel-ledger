@@ -1,56 +1,79 @@
-# SentinelLedger — $0/Month Production Deployment Guide
+# SentinelLedger — Step-by-Step Full Render + Neon Deployment Guide ($0/Month)
 
-Deploy your entire end-to-end AI/ML banking platform publicly in **~10 minutes** with zero credit card charges using **Neon** (PostgreSQL 16 + `pgvector`), **Render** (Docker Java 21 API + Python TreeSHAP Worker), and **Vercel** (Next.js Frontend).
-
----
-
-## Step 1 — Create Free PostgreSQL 16 + `pgvector` Database on Neon ($0)
-
-1. Sign up at [neon.tech](https://neon.tech) and click **New Project**.
-2. Name it `sentinel-ledger`, pick **PostgreSQL 16**, and choose the region closest to you (e.g., Singapore / Mumbai / US-East).
-3. Copy your connection parameters from the Neon Dashboard (**Connection Details -> Java / JDBC**):
-   - `DATABASE_URL`: `jdbc:postgresql://<your-neon-host>/neondb?sslmode=require`
-   - `DATABASE_USERNAME`: `<your-neon-user>`
-   - `DATABASE_PASSWORD`: `<your-neon-password>`
-4. *(Note: `pgvector` is pre-installed on Neon! Flyway `V1`–`V5` will automatically run `CREATE EXTENSION IF NOT EXISTS vector`, create all tables/indexes, and seed all 12 compliance policies on first startup.)*
+This guide deploys **all 3 services (`explain-service`, `api`, `web`) directly on Render** using your repo's `render.yaml` Blueprint, backed by **Neon PostgreSQL 16** (free forever with `pgvector` pre-installed, unlike Render's free Postgres which expires after 30 days).
 
 ---
 
-## Step 2 — Deploy Java 21 API & Python TreeSHAP Worker on Render ($0)
+## Step 1 — Create Free PostgreSQL 16 (`pgvector`) Database on Neon (~2 min)
 
-1. Sign up at [render.com](https://render.com) with GitHub.
-2. Click **New + → Blueprint** and select **`hkbharti/sentinel-ledger`**.
-3. Render automatically reads `render.yaml` and creates two Docker web services:
-   - `sentinel-ledger-explain` (Python FastAPI TreeSHAP + PSI worker)
-   - `sentinel-ledger-api` (Java 21 + Spring Boot + ONNX Runtime API)
-4. Fill in the environment variables prompted for `sentinel-ledger-api`:
-   - `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` (from Step 1)
-   - `EXPLAIN_SERVICE_URL`: `https://<your-explain-service>.onrender.com` (copy from the explain service URL once created)
-   - `GEMINI_API_KEY`: *(optional — get a free key at [aistudio.google.com](https://aistudio.google.com); if left blank, the deterministic cited RAG fallback works automatically!)*
-5. Wait ~3–5 minutes for the Docker builds to finish and verify:
-   - `https://<your-api>.onrender.com/actuator/health` → `{"status":"UP"}`
-   - `https://<your-explain>.onrender.com/health` → `{"status":"UP"}`
+1. Open [neon.tech](https://neon.tech) and sign in with GitHub.
+2. Click **New Project**:
+   - **Project Name:** `sentinel-ledger`
+   - **Postgres Version:** `16`
+   - **Region:** Pick the region closest to your Render region (e.g., `AWS US East (N. Virginia)` or `Singapore`).
+3. On the Neon Dashboard, click **Connect** and select **Parameters only** (or **Java / JDBC**). Copy these 3 values:
+   - `DATABASE_URL` = `jdbc:postgresql://<your-neon-host>/neondb?sslmode=require`
+     *(Important: Must start with `jdbc:postgresql://` and must NOT include `username:password@` inside the URL.)*
+   - `DATABASE_USERNAME` = `<your-neon-username>` (usually `neondb_owner`)
+   - `DATABASE_PASSWORD` = `<your-neon-password>`
 
----
-
-## Step 3 — Deploy Next.js Frontend on Vercel ($0)
-
-1. Sign up at [vercel.com](https://vercel.com) with GitHub.
-2. Click **Add New → Project** and import **`hkbharti/sentinel-ledger`**.
-3. Configure two settings:
-   - **Root Directory:** `web`
-   - **Environment Variable:**
-     - `NEXT_PUBLIC_API_URL` = `https://<your-api>.onrender.com`
-4. Click **Deploy** (~60 seconds). Your live site is immediately up at `https://sentinel-ledger.vercel.app` (or attach a custom domain like `sentinelledger.dev`).
-5. Update `CORS_ALLOWED_ORIGINS` on Render if you attach a custom domain (e.g., `https://sentinelledger.dev,https://*.vercel.app`).
+*(Flyway `V1`–`V5` will automatically enable `pgvector`, create all tables & HNSW/GIN indexes, and seed all 12 compliance policies + 6 demo transactions when the Java API starts.)*
 
 ---
 
-## Step 4 — Enable Automatic Keep-Warm Cron ($0)
+## Step 2 — Deploy All 3 Services on Render via Blueprint (~5 min)
 
-To prevent Render Free tier from sleeping when recruiters click your CV link:
-1. Open your GitHub repo **Settings → Secrets and variables → Actions → Variables**.
-2. Add two repository variables:
-   - `API_HEALTH_URL` = `https://<your-api>.onrender.com/actuator/health`
-   - `EXPLAIN_HEALTH_URL` = `https://<your-explain>.onrender.com/health`
-3. `.github/workflows/keep-warm.yml` will automatically ping both services every 14 minutes during business hours!
+1. Open [dashboard.render.com](https://dashboard.render.com) and sign in with GitHub.
+2. Click **New + → Blueprint**.
+3. Select repository **`hkbharti/sentinel-ledger`** (branch `main`). Render will automatically detect `render.yaml` and show **3 free services**:
+   - `sentinel-ledger-explain` (Docker — Python TreeSHAP & PSI worker)
+   - `sentinel-ledger-api` (Docker — Java 21 + Spring Boot + ONNX Runtime)
+   - `sentinel-ledger-web` (Node 22 — Next.js Analyst Risk Console)
+4. Enter the prompted environment variables during Blueprint creation:
+   - For **`sentinel-ledger-api`**:
+     - `DATABASE_URL` → your `jdbc:postgresql://...` string from Step 1
+     - `DATABASE_USERNAME` → your Neon username
+     - `DATABASE_PASSWORD` → your Neon password
+     - `EXPLAIN_SERVICE_URL` → temporarily put `https://sentinel-ledger-explain.onrender.com` *(you'll verify exact URL in Step 3)*
+     - `GEMINI_API_KEY` → leave blank for now *(or paste a free key from [aistudio.google.com](https://aistudio.google.com) — deterministic cited RAG fallback works automatically if blank!)*
+   - For **`sentinel-ledger-web`**:
+     - `NEXT_PUBLIC_API_URL` → temporarily put `https://sentinel-ledger-api.onrender.com` *(you'll verify exact URL in Step 3)*
+5. Click **Apply** to start building all 3 services.
+
+---
+
+## Step 3 — Verify Exact Render URLs & Wire Them Together (~2 min)
+
+Render sometimes appends a short suffix to free service names (e.g., `sentinel-ledger-api-xxxx.onrender.com`). Once all 3 services show **Live**:
+
+1. Copy the exact public URL of **`sentinel-ledger-explain`** and **`sentinel-ledger-api`** from the top of each service page.
+2. Check **`sentinel-ledger-api` → Environment**:
+   - Confirm `EXPLAIN_SERVICE_URL` matches the exact `https://...onrender.com` URL of `sentinel-ledger-explain` (no trailing slash). If it had a suffix, update it and click **Save Changes**.
+3. Check **`sentinel-ledger-web` → Environment**:
+   - Confirm `NEXT_PUBLIC_API_URL` matches the exact `https://...onrender.com` URL of `sentinel-ledger-api` (no trailing slash).
+   - If you changed `NEXT_PUBLIC_API_URL`, click **Manual Deploy → Clear build cache & deploy** on `sentinel-ledger-web` (Next.js bakes `NEXT_PUBLIC_*` variables at build time).
+
+---
+
+## Step 4 — Smoke Test Your Live Production Website (~1 min)
+
+Open these 3 URLs in your browser:
+1. **Explain Worker Health:** `https://<your-explain-url>/health` → should return `{"status":"UP","model_version":"lgbm-paysim-v1.0",...}`
+2. **Java 21 API Health:** `https://<your-api-url>/actuator/health` → should return `{"status":"UP"}`
+3. **Live Website:** `https://<your-web-url>`
+   - Verify the 6 pre-seeded transactions load on **Live Console**.
+   - Click **`+ Account Takeover`** → confirm a new `BLOCK` transaction appears, SHAP bars render, and clicking **`Generate SAR Draft`** returns a cited SAR report!
+   - Switch to **Model Health** → click **`Simulate Distribution Drift`** to confirm `DRIFT ALERT` triggers live.
+
+---
+
+## Step 5 — Turn On Free Keep-Warm Cron in GitHub Actions (~1 min)
+
+Render Free services sleep after 15 minutes of inactivity. Your repo already includes `.github/workflows/keep-warm.yml`:
+
+1. Go to **https://github.com/hkbharti/sentinel-ledger/settings/variables/actions**.
+2. Under **Repository variables**, click **New repository variable** and add:
+   - `API_HEALTH_URL` = `https://<your-api-url>/actuator/health`
+   - `EXPLAIN_HEALTH_URL` = `https://<your-explain-url>/health`
+   - `WEB_HEALTH_URL` = `https://<your-web-url>`
+3. Go to **Actions → Keep Hosted APIs Warm → Run workflow** once to test it. It will now automatically keep all 3 Render services awake every 14 minutes during business hours!

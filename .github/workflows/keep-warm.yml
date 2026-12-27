@@ -10,18 +10,23 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Render API & Explain Worker
+      - name: Ping Render API, Explain Worker & Web Frontend
         env:
           API_HEALTH_URL: ${{ vars.API_HEALTH_URL }}
           EXPLAIN_HEALTH_URL: ${{ vars.EXPLAIN_HEALTH_URL }}
+          WEB_HEALTH_URL: ${{ vars.WEB_HEALTH_URL }}
         run: |
           if [ -n "$API_HEALTH_URL" ]; then
             echo "Pinging $API_HEALTH_URL..."
             curl -fsS --max-time 60 "$API_HEALTH_URL" || true
           else
-            echo "Set repository variable API_HEALTH_URL (e.g. https://sentinel-ledger-api.onrender.com/actuator/health) to activate keep-warm."
+            echo "Set repository variable API_HEALTH_URL to activate keep-warm."
           fi
           if [ -n "$EXPLAIN_HEALTH_URL" ]; then
             echo "Pinging $EXPLAIN_HEALTH_URL..."
             curl -fsS --max-time 60 "$EXPLAIN_HEALTH_URL" || true
+          fi
+          if [ -n "$WEB_HEALTH_URL" ]; then
+            echo "Pinging $WEB_HEALTH_URL..."
+            curl -fsS --max-time 60 "$WEB_HEALTH_URL" || true
           fi

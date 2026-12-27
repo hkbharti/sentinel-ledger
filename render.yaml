@@ -1,5 +1,5 @@
-# Render Blueprint for $0/month hosting of SentinelLedger Java 21 API + Python TreeSHAP Worker
-# Pair with Neon PostgreSQL 16 (pgvector free tier) and Vercel (Next.js Hobby free tier)
+# Render Blueprint for $0/month hosting of all 3 SentinelLedger services
+# Pair with Neon PostgreSQL 16 (free forever + pgvector pre-installed)
 
 services:
   - type: web
@@ -34,8 +34,21 @@ services:
       - key: EXPLAIN_SERVICE_URL
         sync: false
       - key: CORS_ALLOWED_ORIGINS
-        value: https://*.vercel.app,http://localhost:3000
+        value: https://*.onrender.com,https://*.vercel.app,http://localhost:3000
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
         value: gemini-2.5-flash
+
+  - type: web
+    name: sentinel-ledger-web
+    runtime: node
+    plan: free
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
