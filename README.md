@@ -45,8 +45,8 @@ sentinel-ledger/
 | Test PR-AUC | >= 0.85 | **0.9428** (chronological test split, 8,855 txns) |
 | Test ROC-AUC | — | **0.9981** |
 | Recall @ <=1% FPR | >= 0.80 | **94.12%** (at **0.755% FPR**, 62.92% precision) |
-| Python ↔ ONNX Max Parity Diff | < 1e-5 | **1.14e-07** |
-| Hybrid RAG Recall@5 | >= 0.90 | *Pending Milestone 3 run* |
+| Python ↔ Java 21 ONNX Max Parity Diff | < 1e-5 | **7.34e-08** (verified via JUnit 5 `OnnxParityTest`) |
+| Hybrid RAG Recall@5 | >= 0.90 | *Pending Milestone 4 eval* |
 | Java ONNX P99 Scoring Latency | < 25 ms | *Pending Milestone 4 load test* |
 
 ---

@@ -30,3 +30,18 @@ jobs:
 
       - name: Run ML quality & drift CI gates
         run: pytest -v
+
+  java-api-verify:
+    name: Java 21 API Build, ONNX Parity & Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build & verify Java 21 Spring Boot API + ONNX parity tests
+        run: mvn -f api/pom.xml -B verify

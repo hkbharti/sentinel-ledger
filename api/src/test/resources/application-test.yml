@@ -1,0 +1,14 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
+
+sentinel:
+  storage-mode: memory
+  artifacts-dir: ../ml/artifacts
+  explain-service-url: http://127.0.0.1:19999
+  gemini:
+    api-key: ""
+    model: gemini-2.5-flash
+    max-calls-per-minute: 10

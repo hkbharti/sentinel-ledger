@@ -102,8 +102,97 @@ By default, `onnxmltools` wraps class probabilities inside a complex dictionary 
 
 ---
 
-## 3. Upcoming Milestones (Will Be Updated Step-by-Step)
+## 3. Milestone 2 — Java 21 + Spring Boot Backend, In-Process ONNX Scoring & Hybrid RAG SAR Copilot
 
-- **Milestone 2 (Next):** Java 21 + Spring Boot Backend (`api/`) — In-process ONNX Runtime scoring, Virtual Threads, PostgreSQL + Flyway (`V1`–`V5`), `pgvector + tsvector` Hybrid RAG Compliance Copilot, JUnit 5 cross-language ONNX parity tests.
-- **Milestone 3:** Next.js 16 + TypeScript Analyst Console (`web/`) — Live Console, 1-click scenarios, Alert Investigation Drawer (TreeSHAP bars + SAR Copilot), Model Health & PSI Drift tab, How It Works page.
+**Status:** Completed (`mvn verify`: 3/3 test suites passed, fat JAR built cleanly)
+
+### What We Built (File-by-File Breakdown)
+
+1. **Build, Runtime & Docker (`api/`):**
+   - `api/pom.xml` — Spring Boot **3.4.5** on **Java 21** with Spring Web, Bean Validation, Spring JDBC (`JdbcClient`), Actuator + Prometheus Micrometer, Flyway PostgreSQL, and Microsoft **ONNX Runtime `1.20.0`**.
+   - `api/src/main/resources/application.yml` — turns on **Java 21 Virtual Threads** (`spring.threads.virtual.enabled=true`), exposes `/actuator/health` & `/actuator/prometheus`, and configures optional Gemini API rate limiting.
+   - `api/Dockerfile` — multi-stage build (Maven builder -> `eclipse-temurin:21-jre-jammy` runtime running as a non-root `appuser` with ZGC garbage collector).
+
+2. **Database Schema & Compliance Knowledge Base (`api/src/main/resources/db/migration/`):**
+   - `V1__transactions_and_assessments.sql` — creates `transaction_event` (with composite index `(account_id, txn_timestamp DESC)` for fast rolling 1h/24h velocity queries) and `risk_assessment` (storing ML scores, latency, feature vector JSONB, SHAP JSONB, and analyst status).
+   - `V2__pgvector_and_compliance_policies.sql` — enables PostgreSQL `vector` extension (`pgvector`) and creates `compliance_policy_chunk` with BOTH a **GIN `tsvector` index** (keyword search) AND an **HNSW `vector(128)` cosine index** (semantic search).
+   - `V3__sar_reports_and_audit_log.sql` — stores generated SAR reports and an **immutable `analyst_audit_log`** recording every status transition (`OPEN -> CONFIRMED_FRAUD` or `FALSE_POSITIVE`).
+   - `V4__drift_snapshots_and_model_registry.sql` — tracks production PSI drift history and deployed model version benchmarks.
+   - `V5__seed_compliance_policies.sql` — seeds **12 realistic banking AML/KYC/ATO compliance policies** (`AML-SAR-04`, `KYC-VEL-02`, `ATO-DEV-01`, `AML-XBR-05`, etc.) plus the verified `lgbm-paysim-v1.0` model registry record.
+
+3. **Hot Path — Sub-20ms In-Process Java 21 ML Scoring (`scoring/`):**
+   - `FeatureExtractor.java` — computes the **exact 14 `float32` banking features** in the exact same order as `ml/src/features.py` (log scales, balance drain ratio, emptied-account flag, channel codes, SQL rolling velocity, device mismatch, cross-border flag).
+   - `OnnxFraudScorer.java` — loads `fraud_lgbm.onnx` (338 KB) and `isolation_forest.onnx` (877 KB) **once at startup** into thread-safe ONNX sessions, runs both models in-process inside the JVM, records exact nanosecond inference latency to Micrometer (`sentinel.scoring.latency`), and classifies `BLOCK` / `REVIEW` / `APPROVE` using the calibrated validation thresholds.
+
+4. **Cold Path — Explainability, Hybrid RAG & SAR Copilot (`explain/`, `copilot/`):**
+   - `ExplainClient.java` — calls our Python `explain-service` (`POST /explain` for TreeSHAP & `POST /drift` for PSI) with strict timeouts (`1.5s` connect / `3s` read), plus a clean local fallback so the hosted free-tier demo never returns `500` if the Python worker is asleep.
+   - `PolicyEmbedder.java` — deterministic 128-dim L2-normalized embedding generator combining banking semantic concept anchors with hashed word + character-trigram projections so `pgvector` cosine search works **100% free with zero API latency**.
+   - `SarCopilotService.java` — sends the transaction details, top-5 TreeSHAP drivers, and top-3 retrieved policy citations to **Gemini (`gemini-2.5-flash`)** in strict JSON mode (guarded by a per-minute rate limiter), and gracefully falls back to a deterministic cited SAR draft if `GEMINI_API_KEY` is omitted or quota is exhausted.
+
+5. **Clean Storage & REST API (`repository/`, `service/`, `web/`):**
+   - `PostgresLedgerRepository.java` — primary production PostgreSQL implementation using explicit SQL via Spring `JdbcClient`, including a **single-SQL-CTE Hybrid Search** fusing `ts_rank` + `pgvector <=>` via Reciprocal Rank Fusion (RRF).
+   - `InMemoryLedgerRepository.java` — mirrors PostgreSQL RRF and velocity logic in memory for fast `@SpringBootTest` CI tests and zero-Docker local preview.
+   - `FraudTriageService.java` — orchestrates scoring, pre-seeds 6 realistic demo transactions on an empty database, and provides 1-click simulation scenarios (`normal`, `velocity`, `cross_border`, `takeover`).
+   - `TransactionController.java` & `MonitoringController.java` — expose 8 clean REST endpoints under `/api/v1/*`:
+     - `POST /api/v1/transactions/score`
+     - `POST /api/v1/demo/simulate/{scenario}`
+     - `GET /api/v1/transactions?decision=ALL|BLOCK|REVIEW|APPROVE`
+     - `GET /api/v1/alerts/{id}`
+     - `POST /api/v1/alerts/{id}/sar-draft`
+     - `POST /api/v1/alerts/{id}/disposition`
+     - `GET /api/v1/monitoring/summary`
+     - `GET /api/v1/monitoring/drift?simulate=false|true`
+
+6. **Automated JUnit 5 Verification (`api/src/test/java/`):**
+   - `OnnxParityTest.java` — runs **real Java 21 ONNX Runtime** on all 20 held-out fixtures in `golden_test_cases.json` and proves Python LightGBM ↔ Java 21 ONNX max probability difference is **`7.34e-08`** (100x tighter than our `1e-5` CI gate!).
+   - `FeatureExtractorTest.java` — verifies exact 14-feature vector mathematics.
+   - `TransactionApiIntegrationTest.java` — full `@SpringBootTest` `MockMvc` test running Account Takeover simulation -> `BLOCK` verdict -> SHAP inspection -> cited SAR Copilot draft -> `CONFIRMED_FRAUD` audit log -> live `DRIFT_ALERT` verification.
+
+---
+
+### Why We Made Key Engineering Decisions (Student Notes)
+
+#### 1. Why `eclipse-temurin:21-jre-jammy` Instead of Alpine Linux in `api/Dockerfile`?
+Many tutorials use `alpine` Docker images because they are smaller. However, Alpine uses the **`musl`** C library, while Microsoft's native **ONNX Runtime (`libonnxruntime.so`)** is compiled against **`glibc`** (Debian/Ubuntu). Running ONNX Runtime on Alpine crashes with `UnsatisfiedLinkError`! Choosing Debian-based `jammy` avoids native library crashes in production.
+
+#### 2. How Does Hybrid RAG Reciprocal Rank Fusion (RRF) Work?
+Think of asking two librarians to find bank compliance rules for an alert:
+- **Librarian 1 (Keyword Search — PostgreSQL `tsvector` + GIN):** Great at exact words and codes like `AML-SAR-04` or `CASH_OUT`, but misses synonyms (e.g., searching `"emptied"` misses a policy that says `"liquidated"`).
+- **Librarian 2 (Vector Search — PostgreSQL `pgvector` + HNSW):** Great at meaning and synonyms, but can rank exact policy codes slightly lower.
+
+**Reciprocal Rank Fusion (RRF)** combines both ranked lists cleanly in one SQL query without needing fragile score normalization:
+$$\text{RRF Score}(d) = \frac{1}{60 + \text{rank}_{\text{FTS}}(d)} + \frac{1}{60 + \text{rank}_{\text{vector}}(d)}$$
+A document ranked `#1` by *both* keyword and vector search rises straight to the top!
+
+#### 3. Why Java 21 Virtual Threads (`spring.threads.virtual.enabled=true`)?
+Traditional Java servlet threads are expensive OS threads (~1 MB stack each). When a thread waits on PostgreSQL or an LLM HTTP call, that OS thread sits idle. Java 21 **Virtual Threads** unmount cleanly during I/O waits, letting a small free-tier container handle hundreds of concurrent requests with tiny memory overhead.
+
+#### 4. Real Spring Bug We Caught & Fixed in Milestone 2
+- **Bug (`No default constructor found` on `OnnxFraudScorer`):** We gave `OnnxFraudScorer` two constructors—one for Spring (`SentinelProperties`) and one for standalone unit tests (`Path`). When a Spring bean has *only one* constructor, Spring auto-injects it implicitly; when it has *two*, Spring doesn't know which to call!
+- **Fix:** Added `@Autowired` to the primary Spring constructor -> full `@SpringBootTest` passed immediately!
+
+---
+
+### Milestone 2 Verified Results (`mvn verify`: 3/3 Passed)
+
+| Test Suite | What It Proves | Result |
+|---|---|---|
+| `FeatureExtractorTest` | Exact 14-feature banking math matches Python | **PASS** |
+| `OnnxParityTest` | Java 21 ONNX Runtime ↔ Python LightGBM across 20 golden fixtures | **PASS** (max diff **`7.34e-08`**) |
+| `TransactionApiIntegrationTest` | Full REST flow: score -> SHAP -> cited SAR -> disposition -> drift | **PASS** |
+| `spring-boot:repackage` | Runnable fat JAR (`sentinel-ledger-api-1.0.0.jar`) built cleanly | **PASS** |
+
+---
+
+### Interview Q&A Cheat Sheet (Milestone 2)
+- **Q: Why use `JdbcClient` + Flyway instead of Hibernate/JPA here?**
+  - *A:* Our hot path runs explicit PostgreSQL window aggregations (`FILTER (WHERE txn_timestamp >= now() - INTERVAL '1 hour')`) and CTE-based `pgvector <=> + ts_rank` Hybrid RRF queries. Explicit SQL via Spring's `JdbcClient` avoids N+1 ORM surprises, gives exact control over query plans/indexes, and pairs cleanly with Flyway migrations.
+- **Q: What happens in production if your LLM API (Gemini) hits a rate limit or goes down?**
+  - *A:* Fraud scoring (`BLOCK`/`REVIEW`/`APPROVE`) is 100% unaffected because the LLM isn't on the hot path. On the SAR Copilot cold path, `SarCopilotService` enforces a per-minute guardrail and automatically falls back to a deterministic template grounded in the exact Hybrid RAG policy citations and TreeSHAP drivers—zero downtime for analysts.
+
+---
+
+## 4. Upcoming Milestones (Will Be Updated Step-by-Step)
+
+- **Milestone 3 (Next):** Next.js 16 + TypeScript Analyst Risk Console (`web/`) — implementing our approved clean FinTech UI (`Live Console`, `Alert Investigation Drawer` with TreeSHAP bars & 1-click SAR Copilot, `Model Health & PSI Drift`, `How It Works`).
 - **Milestone 4:** End-to-end Docker Compose stack, Bash load benchmarks (TPS & P99 latency), RAG Recall@5 offline eval, and **\$0/month live hosting** (Vercel + Neon PostgreSQL + Render Docker + GitHub Actions keep-warm).
