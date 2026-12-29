@@ -151,6 +151,9 @@ public class FraudTriageService {
         List<Double> latencies = new ArrayList<>(repository.recentInferenceLatencies(500));
         Collections.sort(latencies);
 
+        Map<String, Object> benchmarks = new java.util.LinkedHashMap<>(scorer.getOfflineBenchmarks());
+        benchmarks.put("copilotStatus", sarCopilot.getDiagnostics());
+
         return new MonitoringSummaryResponse(
                 scorer.getModelVersion(),
                 properties.storageMode(),
@@ -161,7 +164,7 @@ public class FraudTriageService {
                 percentile(latencies, 0.50),
                 percentile(latencies, 0.95),
                 percentile(latencies, 0.99),
-                scorer.getOfflineBenchmarks(),
+                benchmarks,
                 Map.of("block", scorer.getBlockThreshold(), "review", scorer.getReviewThreshold())
         );
     }

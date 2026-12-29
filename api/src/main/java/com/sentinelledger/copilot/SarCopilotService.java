@@ -36,13 +36,14 @@ public class SarCopilotService {
     private final RestClient geminiClient;
     private final AtomicLong windowMinute = new AtomicLong(0);
     private final AtomicInteger callsInMinute = new AtomicInteger(0);
+    private volatile String lastGeminiStatus = "NOT_CALLED";
 
     public SarCopilotService(SentinelProperties properties, ObjectMapper objectMapper) {
         this.properties = properties;
         this.objectMapper = objectMapper;
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(3000);
-        factory.setReadTimeout(12000);
+        factory.setConnectTimeout(5000);
+        factory.setReadTimeout(25000);
         this.geminiClient = RestClient.builder()
                 .baseUrl("https://generativelanguage.googleapis.com")
                 .requestFactory(factory)
@@ -67,21 +68,43 @@ public class SarCopilotService {
         return q.toString().trim();
     }
 
+    public Map<String, Object> getDiagnostics() {
+        String apiKey = properties.gemini() != null ? properties.gemini().apiKey() : null;
+        boolean configured = apiKey != null && !apiKey.isBlank();
+        String model = (properties.gemini() != null && properties.gemini().model() != null && !properties.gemini().model().isBlank())
+                ? properties.gemini().model().trim()
+                : "gemini-2.5-flash";
+        return Map.of(
+                "geminiConfigured", configured,
+                "geminiModel", model,
+                "lastGeminiStatus", lastGeminiStatus
+        );
+    }
+
     public SarDraftResponse draftSar(
             TransactionSummary txn,
             List<ShapDriver> drivers,
             List<PolicyCitation> citations
     ) {
         String apiKey = properties.gemini() != null ? properties.gemini().apiKey() : null;
-        if (apiKey != null && !apiKey.isBlank() && allowGeminiCall()) {
-            try {
-                SarDraftResponse llmDraft = callGemini(txn, drivers, citations, apiKey);
-                if (llmDraft != null) {
-                    return llmDraft;
-                }
-            } catch (Exception ex) {
-                log.warn("Gemini SAR draft failed ({}); falling back to deterministic cited SAR", ex.getMessage());
+        if (apiKey == null || apiKey.isBlank()) {
+            lastGeminiStatus = "NO_API_KEY";
+            return buildDeterministicFallback(txn, drivers, citations);
+        }
+        if (!allowGeminiCall()) {
+            lastGeminiStatus = "RATE_LIMITED_LOCAL";
+            return buildDeterministicFallback(txn, drivers, citations);
+        }
+        try {
+            SarDraftResponse llmDraft = callGemini(txn, drivers, citations, apiKey.trim());
+            if (llmDraft != null) {
+                lastGeminiStatus = "OK";
+                return llmDraft;
             }
+        } catch (Exception ex) {
+            String safeMsg = sanitizeError(ex.getMessage(), apiKey.trim());
+            lastGeminiStatus = "ERROR: " + safeMsg;
+            log.warn("Gemini SAR draft failed ({}); falling back to deterministic cited SAR", safeMsg);
         }
         return buildDeterministicFallback(txn, drivers, citations);
     }
@@ -134,32 +157,80 @@ public class SarCopilotService {
                 "generationConfig", Map.of("responseMimeType", "application/json", "temperature", 0.1)
         );
 
-        String model = properties.gemini().model();
+        String model = (properties.gemini().model() == null || properties.gemini().model().isBlank())
+                ? "gemini-2.5-flash"
+                : properties.gemini().model().trim();
+
         String raw = geminiClient.post()
-                .uri("/v1beta/models/{model}:generateContent?key={key}", model, apiKey)
+                .uri("/v1beta/models/{model}:generateContent", model)
+                .header("x-goog-api-key", apiKey)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(requestBody)
                 .retrieve()
                 .body(String.class);
 
-        JsonNode root = objectMapper.readTree(raw);
-        String text = root.path("candidates").path(0).path("content").path("parts").path(0).path("text").asText();
-        JsonNode parsed = objectMapper.readTree(text);
+        JsonNode parsed = extractJsonPayload(raw);
+        String summary = parsed.path("executiveSummary").asText("").trim();
+        String action = parsed.path("recommendedAction").asText("").trim();
+        if (summary.isEmpty() || action.isEmpty()) {
+            throw new IllegalStateException("Gemini JSON missing executiveSummary or recommendedAction");
+        }
 
         List<String> formattedDrivers = drivers.stream()
                 .map(d -> String.format(Locale.ROOT, "%s (%+.2f SHAP)", d.label(), d.shapImpact()))
                 .toList();
 
+        String modeLabel = model.toUpperCase(Locale.ROOT).replace('-', '_').replace('.', '_');
+        if (!modeLabel.startsWith("GEMINI_")) {
+            modeLabel = "GEMINI_" + modeLabel;
+        }
+
         return new SarDraftResponse(
                 txn.assessmentId(),
                 txn.externalTxnId(),
-                parsed.path("executiveSummary").asText(),
+                summary,
                 formattedDrivers,
                 citations,
-                parsed.path("recommendedAction").asText(),
-                "GEMINI_" + model.toUpperCase(Locale.ROOT).replace('-', '_'),
+                action,
+                modeLabel,
                 Instant.now()
         );
+    }
+
+    JsonNode extractJsonPayload(String rawResponse) throws Exception {
+        JsonNode root = objectMapper.readTree(rawResponse);
+        JsonNode parts = root.path("candidates").path(0).path("content").path("parts");
+        String selectedText = "";
+        if (parts.isArray()) {
+            for (JsonNode part : parts) {
+                if (part.path("thought").asBoolean(false)) {
+                    continue;
+                }
+                String t = part.path("text").asText("");
+                if (!t.isBlank()) {
+                    selectedText = t;
+                    break;
+                }
+            }
+        }
+        String cleaned = selectedText.trim();
+        if (cleaned.startsWith("```")) {
+            int firstNewline = cleaned.indexOf('\n');
+            if (firstNewline > 0) {
+                cleaned = cleaned.substring(firstNewline + 1);
+            }
+            if (cleaned.endsWith("```")) {
+                cleaned = cleaned.substring(0, cleaned.length() - 3);
+            }
+            cleaned = cleaned.trim();
+        }
+        return objectMapper.readTree(cleaned);
+    }
+
+    private static String sanitizeError(String msg, String apiKey) {
+        if (msg == null) return "Unknown error";
+        String cleaned = msg.replace(apiKey, "***");
+        return cleaned.length() > 260 ? cleaned.substring(0, 260) + "..." : cleaned;
     }
 
     private SarDraftResponse buildDeterministicFallback(
