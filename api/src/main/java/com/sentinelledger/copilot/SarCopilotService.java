@@ -73,7 +73,7 @@ public class SarCopilotService {
         boolean configured = apiKey != null && !apiKey.isBlank();
         String model = (properties.gemini() != null && properties.gemini().model() != null && !properties.gemini().model().isBlank())
                 ? properties.gemini().model().trim()
-                : "gemini-2.5-flash";
+                : "gemini-3.5-flash-lite";
         return Map.of(
                 "geminiConfigured", configured,
                 "geminiModel", model,
@@ -158,7 +158,7 @@ public class SarCopilotService {
         );
 
         String model = (properties.gemini().model() == null || properties.gemini().model().isBlank())
-                ? "gemini-2.5-flash"
+                ? "gemini-3.5-flash-lite"
                 : properties.gemini().model().trim();
 
         String raw = geminiClient.post()
