@@ -6,6 +6,16 @@
 > **Java 21 ONNX API Health:** https://sentinel-ledger-api-29pf.onrender.com/actuator/health  
 > **Python TreeSHAP Worker Health:** https://sentinel-ledger-explain.onrender.com/health
 
+---
+
+## Live Application Preview
+
+### Live Fraud Scoring Console
+![SentinelLedger Live Fraud Scoring Console](docs/screenshots/live-console.png)
+
+### Alert Investigation Drawer (TreeSHAP + Hybrid RAG SAR Copilot)
+![SentinelLedger Alert Investigation Drawer](docs/screenshots/alert-investigation.png)
+
 SentinelLedger pairs a low-latency **Java 21 / Spring Boot** scoring engine (running in-process **ONNX Runtime** on Virtual Threads) with a **Python ML & TreeSHAP** pipeline and a **PostgreSQL `pgvector` + `tsvector` Hybrid RAG Compliance Copilot** inside a clean **Next.js** Risk Console.
 
 ---

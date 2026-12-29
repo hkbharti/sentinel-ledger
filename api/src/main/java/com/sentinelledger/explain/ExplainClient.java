@@ -32,13 +32,15 @@ public class ExplainClient {
     private static final Logger log = LoggerFactory.getLogger(ExplainClient.class);
     private static final double EPS = 1e-2;
 
+    public record ExplanationResult(List<ShapDriver> drivers, String source) {}
+
     private final RestClient restClient;
     private final Map<String, Map<String, Object>> psiBaseline;
 
     public ExplainClient(SentinelProperties props, ObjectMapper objectMapper) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(1500);
-        factory.setReadTimeout(3000);
+        factory.setConnectTimeout(2500);
+        factory.setReadTimeout(6000);
         this.restClient = RestClient.builder()
                 .baseUrl(props.explainServiceUrl())
                 .requestFactory(factory)
@@ -62,7 +64,7 @@ public class ExplainClient {
     }
 
     @SuppressWarnings("unchecked")
-    public List<ShapDriver> explain(float[] features, int topK) {
+    public ExplanationResult explainWithSource(float[] features, int topK) {
         try {
             List<Float> featureList = new ArrayList<>(features.length);
             for (float f : features) {
@@ -86,12 +88,16 @@ public class ExplainClient {
                             ((Number) m.get("shap_impact")).doubleValue()
                     ));
                 }
-                return drivers;
+                return new ExplanationResult(drivers, "TREESHAP_EXACT");
             }
         } catch (Exception ex) {
             log.debug("Explain worker unavailable ({}); computing local heuristic attribution fallback", ex.getMessage());
         }
-        return computeLocalFallbackDrivers(features, topK);
+        return new ExplanationResult(computeLocalFallbackDrivers(features, topK), "LOCAL_FALLBACK");
+    }
+
+    public List<ShapDriver> explain(float[] features, int topK) {
+        return explainWithSource(features, topK).drivers();
     }
 
     public DriftReportResponse computeDrift(String modelVersion, List<float[]> samples, boolean simulated) {

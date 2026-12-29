@@ -71,6 +71,7 @@ export interface AuditEntry {
 export interface AlertDetailResponse {
   summary: TransactionSummary;
   shapTopFactors: ShapDriver[];
+  shapSource?: 'TREESHAP_EXACT' | 'LOCAL_FALLBACK' | string;
   latestSar: SarDraftResponse | null;
   auditHistory: AuditEntry[];
 }

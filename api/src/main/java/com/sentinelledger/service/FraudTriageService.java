@@ -120,9 +120,9 @@ public class FraudTriageService {
         if (detail.shapTopFactors() == null || detail.shapTopFactors().isEmpty()) {
             Optional<float[]> vecOpt = repository.findFeatureVector(assessmentId);
             if (vecOpt.isPresent()) {
-                List<ShapDriver> drivers = explainClient.explain(vecOpt.get(), 5);
-                repository.updateShapDrivers(assessmentId, drivers);
-                return Optional.of(new AlertDetailResponse(detail.summary(), drivers, detail.latestSar(), detail.auditHistory()));
+                ExplainClient.ExplanationResult exp = explainClient.explainWithSource(vecOpt.get(), 5);
+                repository.updateShapDrivers(assessmentId, exp.drivers());
+                return Optional.of(new AlertDetailResponse(detail.summary(), exp.drivers(), exp.source(), detail.latestSar(), detail.auditHistory()));
             }
         }
         return detailOpt;

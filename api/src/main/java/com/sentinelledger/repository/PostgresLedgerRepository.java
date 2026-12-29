@@ -299,7 +299,10 @@ public class PostgresLedgerRepository implements LedgerRepository {
                 ))
                 .list();
 
-        return Optional.of(new AlertDetailResponse(detail.summary(), drivers, latestSar, audits));
+        String shapSource = drivers.stream().anyMatch(d -> Math.abs(d.shapImpact()) > 0.65)
+                ? "TREESHAP_EXACT"
+                : "LOCAL_FALLBACK";
+        return Optional.of(new AlertDetailResponse(detail.summary(), drivers, shapSource, latestSar, audits));
     }
 
     private record DetailRow(TransactionSummary summary, String shapJson) {}

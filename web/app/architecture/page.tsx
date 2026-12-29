@@ -63,7 +63,7 @@ export default function ArchitecturePage() {
           <GitBranch className="h-5 w-5 text-[var(--warning)]" />
           <h3 className="text-sm font-semibold text-[var(--ink)]">Production Resilience on $0 Free Tier</h3>
           <p className="text-xs leading-relaxed text-[var(--muted)]">
-            Hosted on Vercel (Next.js) + Neon (PostgreSQL 16 + pgvector) + Render (Docker). Deterministic SAR and local PSI/SHAP fallbacks ensure live recruiter demos never fail due to cold starts or LLM quotas.
+            Hosted on Render (Next.js, Java 21 API &amp; Python FastAPI Docker) + Neon (PostgreSQL 16 + pgvector). Deterministic SAR and local PSI/SHAP fallbacks ensure live recruiter demos never fail due to cold starts or LLM quotas.
           </p>
         </div>
       </section>

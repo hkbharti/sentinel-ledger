@@ -79,6 +79,7 @@ public final class ApiModels {
     public record AlertDetailResponse(
             TransactionSummary summary,
             List<ShapDriver> shapTopFactors,
+            String shapSource,
             SarDraftResponse latestSar,
             List<AuditEntry> auditHistory
     ) {}

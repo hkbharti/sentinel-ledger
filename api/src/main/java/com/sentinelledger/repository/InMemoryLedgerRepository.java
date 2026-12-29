@@ -163,7 +163,10 @@ public class InMemoryLedgerRepository implements LedgerRepository {
     public Optional<AlertDetailResponse> findAlertDetail(long assessmentId) {
         StoredAssessment item = store.get(assessmentId);
         if (item == null) return Optional.empty();
-        return Optional.of(new AlertDetailResponse(item.summary(), item.shapDrivers(), item.latestSar(), List.copyOf(item.audits())));
+        String shapSource = item.shapDrivers().stream().anyMatch(d -> Math.abs(d.shapImpact()) > 0.65)
+                ? "TREESHAP_EXACT"
+                : "LOCAL_FALLBACK";
+        return Optional.of(new AlertDetailResponse(item.summary(), item.shapDrivers(), shapSource, item.latestSar(), List.copyOf(item.audits())));
     }
 
     @Override

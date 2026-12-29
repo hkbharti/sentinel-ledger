@@ -110,9 +110,23 @@ export function AlertDrawer({
 
               {/* TreeSHAP Explainability Card */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-semibold text-[var(--ink)]">Why Was This Flagged? (TreeSHAP)</h3>
-                  <span className="text-[var(--muted)]">Top {detail.shapTopFactors.length} risk drivers</span>
+                  <div className="flex items-center gap-2">
+                    {detail.shapSource && (
+                      <span
+                        className="font-mono-nums rounded-full px-2 py-0.5 text-[11px] font-medium"
+                        style={{
+                          backgroundColor:
+                            detail.shapSource === 'TREESHAP_EXACT' ? 'var(--success-bg)' : 'var(--surface-subtle)',
+                          color: detail.shapSource === 'TREESHAP_EXACT' ? 'var(--success)' : 'var(--muted)',
+                        }}
+                      >
+                        {detail.shapSource === 'TREESHAP_EXACT' ? 'TreeSHAP Exact' : 'Fast Fallback'}
+                      </span>
+                    )}
+                    <span className="text-[var(--muted)]">Top {detail.shapTopFactors.length} drivers</span>
+                  </div>
                 </div>
                 <div className="space-y-2.5 rounded-xl border border-[var(--border)] bg-[var(--canvas)] p-4">
                   {detail.shapTopFactors.map((d) => {
