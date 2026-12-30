@@ -292,10 +292,52 @@ Traditional Java servlet threads are expensive OS threads (~1 MB stack each). Wh
 
 ### Ready-to-Use CV Bullets (Jeff Su XYZ Formula — 100% Verified Numbers)
 
-Once you complete the 10-minute Neon + Render + Vercel deployment in `docs/DEPLOYMENT-GUIDE.md`, you can add **SentinelLedger** directly to your resume:
+> **SentinelLedger — Real-Time Banking Fraud & Compliance AI** *(GitHub | Live Demo)*
+> *Java 21, Spring Boot, ONNX Runtime, Python, LightGBM, TreeSHAP, FastAPI, PostgreSQL (pgvector), Flyway, Next.js*
+> - Built Java 21 ONNX API (Virtual Threads): **0.9428 PR-AUC**, **94.12% recall at 0.755% FPR**, and **18.96 ms P99**.
+> - Built `pgvector + tsvector` Hybrid RAG SAR copilot with TreeSHAP & PSI drift (**1.00 MRR vs. 0.9583 vector**).
+> - Verified **7.34e-8** Python-to-Java ONNX parity via `pytest` and JUnit 5 CI gates deployed on Render, Neon, and Docker.
 
-> **SentinelLedger — Real-Time Fraud & Compliance AI Engine** *(GitHub | Live Demo)*
-> *Java 21, Spring Boot, ONNX Runtime, Python, LightGBM, TreeSHAP, PostgreSQL (pgvector), Flyway, Docker, Next.js*
-> - Built a Java 21 / Spring Boot scoring API running in-process LightGBM & Isolation Forest ONNX models on Virtual Threads, hitting **0.9428 PR-AUC**, **94.12% recall at 0.755% FPR**, **20.81 ms P99 latency**, and **1,439.8 TPS** with **7.34e-8** Python-to-Java parity.
-> - Engineered a PostgreSQL `pgvector` + `tsvector` Hybrid RAG Compliance Copilot with TreeSHAP explanations and PSI drift monitoring, achieving **1.00 MRR** (vs. 0.9583 vector-only) across 16 compliance scenarios.
-> - Automated `pytest` ML/RAG quality gates, JUnit 5 parity tests, and Next.js production builds in GitHub Actions and Jenkins, deployed via Docker to Render, Neon, and Vercel.
+---
+
+## 6. Real-World Day-to-Day Usage & Interview Pitch Playbook
+
+### How SentinelLedger Is Used in Day-to-Day Banking & FinTech Operations
+
+SentinelLedger models the real-time fraud and compliance engine running behind digital banks, UPI/wallet apps, and payment gateways (similar to **Stripe Radar**, **Razorpay Thirdwatch**, **PhonePe Risk**, or a bank's core payment switch):
+
+1. **For Everyday Customers (Invisible, `<20 ms`):**
+   - Every outgoing UPI transfer, wire, or card payment is scored on the **Java 21 ONNX Hot Path** across 14 behavioral signals (full-balance drains, 1-hour transfer bursts, unrecognized device fingerprints, first-time cross-border transfers).
+   - **98%+ of normal payments** (groceries, bills, rent) are auto-approved in milliseconds with zero checkout friction.
+   - **Account takeovers and phishing/mule drains** are automatically blocked before money leaves the bank.
+2. **For Fraud & AML Compliance Analysts (Daily Ops Console):**
+   - Instead of staring at opaque `"Score: 0.94"` alerts, analysts click any flagged transaction to inspect **plain-English TreeSHAP risk drivers** (*"Account emptied to $0 + 5 transfers in 1 hour + unrecognized device"*).
+   - Instead of spending 20–30 minutes manually searching compliance PDFs to draft a **Suspicious Activity Report (SAR)**, they click **`Generate SAR Draft`** to get a grounded narrative citing exact policies (`[AML-SAR-04]`, `[ATO-DEV-01]`) retrieved via PostgreSQL `pgvector + tsvector` Hybrid RAG.
+   - Clicking **`Confirm Fraud`** or **`False Positive`** logs immutably to `analyst_audit_log` for regulatory audits and future retraining datasets.
+3. **For ML & Platform Engineers (Weekly Model Governance):**
+   - Fraudsters adapt quickly. The **Model Health (`/monitoring`)** page continuously tracks **Population Stability Index (PSI)** against training quantiles so engineers receive a `DRIFT_ALERT` (`PSI >= 0.20`) before fraud recall silently degrades.
+
+---
+
+### 30-Second Interview Elevator Pitch (Memorize This!)
+
+> *"Since I've spent 2+ years working on production Java banking services and bank record archival at TCS, I built **SentinelLedger** to solve a real problem banks face every day: **how to block fraudulent transfers in under 20 milliseconds while still giving compliance teams explainable, audit-ready reports.**
+>
+> Instead of putting a slow Python service or LLM on every payment, I split the architecture into two lanes. On the **hot path**, Java 21 with Virtual Threads runs exported LightGBM and Isolation Forest **ONNX models directly inside the JVM**—achieving **0.9428 PR-AUC**, **94.1% recall at under 1% false positives**, **~19 ms P99 latency**, and **1,400+ TPS**. On the **cold path**—for only the ~2% flagged alerts—a FastAPI worker computes exact **TreeSHAP** explanations, and a **PostgreSQL `pgvector + tsvector` Hybrid RAG copilot** drafts policy-cited SAR reports and logs analyst dispositions for audits, with PSI drift monitoring on top."*
+
+---
+
+### Tailoring Your Pitch by Target Company / Role
+
+| Target Company / Role | How to Frame SentinelLedger |
+|---|---|
+| **FinTech / Payments** *(Razorpay, PhonePe, Stripe, Paytm, Visa, Mastercard)* | Real-time UPI / card / wire **payment fraud gateway** calibrated at `<1% FPR` so legitimate customer checkouts don't get wrongly declined. |
+| **Banks / Enterprise GCCs** *(JPMorgan, Goldman, Wells Fargo, Morgan Stanley, Barclays)* | **AML Transaction Monitoring + Automated SAR Copilot** that reduces analyst triage time and satisfies regulatory explainability (`TreeSHAP`) & 5-year audit retention mandates. |
+| **Java Backend / Product SWE** | **Low-latency ML serving architecture in Java 21** showing how to run Python-trained models natively inside JVM microservices via ONNX Runtime without Python network hops or GIL contention. |
+| **Applied AI / ML Engineer** | **End-to-end production ML lifecycle** — leakage-free chronological splits, imbalanced PR-AUC optimization, automated Python ↔ Java CI parity gates (`7.34e-8`), TreeSHAP, Hybrid RRF RAG evaluation (`1.00 MRR`), and PSI drift monitoring. |
+
+---
+
+### How to Answer: *"Did you train this on real bank data?"*
+
+> *"No—real banking transaction logs are strictly confidential. I modeled the pipeline on the standard **PaySim banking ledger schema** (`TRANSFER`, `CASH_OUT`, `PAYMENT`, account balances, rolling velocity windows) using a deterministic 60,000-row chronological generator so anyone can reproduce training and CI quality gates out of the box—and the loader also accepts the raw Kaggle PaySim CSV directly with zero code changes."*
